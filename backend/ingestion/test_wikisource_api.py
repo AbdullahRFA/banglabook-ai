@@ -60,6 +60,8 @@ def main():
     # 10. Check whether the API has more results
     if "continue" in data:
         print("\nMore results are available through API pagination.")
+    else:
+        print("\nNo additional results indicated by the API.")
 
 
 if __name__ == "__main__":
