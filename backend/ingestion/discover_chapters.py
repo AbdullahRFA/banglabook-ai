@@ -1,5 +1,6 @@
 
 import requests
+import time
 
 
 # --------------------------------------------------
@@ -53,19 +54,50 @@ def get_book_links():
 
     all_links = []
 
+    MAX_RETRIES = 5
+
     while True:
 
-        response = session.get(
-            API_URL,
-            params=params,
-            headers=HEADERS,
-            timeout=30
-        )
+        # Request with retry handling
+        for attempt in range(MAX_RETRIES):
 
-        response.raise_for_status()
+            response = session.get(
+                API_URL,
+                params=params,
+                headers=HEADERS,
+                timeout=30,
+            )
 
-        data = response.json()
+            # Handle rate limiting
+            if response.status_code == 429:
 
+                retry_after = response.headers.get("Retry-After")
+
+                if retry_after and retry_after.isdigit():
+                    wait_time = int(retry_after)
+                else:
+                    wait_time = 30 * (2 ** attempt)
+
+                print(
+                    f"Rate limited by Wikisource. "
+                    f"Waiting {wait_time} seconds..."
+                )
+
+                time.sleep(wait_time)
+                continue
+
+            # Raise error for other unsuccessful responses
+            response.raise_for_status()
+
+            data = response.json()
+            break
+
+        else:
+            raise RuntimeError(
+                "Wikisource remained unavailable after multiple retries."
+            )
+
+        # Validate the returned book page
         pages = data["query"]["pages"]
 
         if not pages or "missing" in pages[0]:
@@ -76,6 +108,7 @@ def get_book_links():
         if page.get("title") != BOOK_TITLE:
             raise ValueError("Unexpected book page returned.")
 
+        # Collect links
         all_links.extend(page.get("links", []))
 
         # Handle API pagination
