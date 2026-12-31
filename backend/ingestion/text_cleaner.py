@@ -4,6 +4,11 @@ from bs4 import BeautifulSoup
 
 
 def html_to_text(html):
+    """
+    Convert rendered Wikisource chapter HTML into readable text.
+    Preserve paragraphs, headings, and poetry line breaks.
+    """
+
     soup = BeautifulSoup(html, "html.parser")
 
     content = soup.select_one(".mw-parser-output")
@@ -28,6 +33,7 @@ def html_to_text(html):
 
     text_blocks = []
 
+    # Process only the direct children of the book content.
     for element in book_content.find_all(recursive=False):
 
         if element.name == "p":
@@ -47,10 +53,14 @@ def html_to_text(html):
         else:
             continue
 
+        # Normalize invisible and unusual whitespace characters.
         text = text.replace("\u200b", "")
         text = text.replace("\xa0", " ")
+
+        # Remove unnecessary spaces without destroying line breaks.
         text = re.sub(r"[ \t]+", " ", text)
         text = re.sub(r" *\n *", "\n", text)
+
         text = text.strip()
 
         if text:
