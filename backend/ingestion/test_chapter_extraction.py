@@ -56,7 +56,7 @@ def get_chapter_html(page_title):
 # --------------------------------------------------
 
 
-# def html_to_text(html):
+def html_to_text(html):
     soup = BeautifulSoup(html, "html.parser")
 
     # Step 1: Find the actual book content.

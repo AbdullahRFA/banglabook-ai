@@ -43,3 +43,16 @@ out/
 # Logs
 *.log
 EOF
+
+# Generated datasets
+backend/data/raw/
+backend/data/processed/
+backend/data/vectorstore/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
