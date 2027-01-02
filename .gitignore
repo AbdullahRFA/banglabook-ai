@@ -1,4 +1,3 @@
-cat > .gitignore <<'EOF'
 # Python
 __pycache__/
 *.py[cod]
@@ -14,17 +13,22 @@ env/
 .env
 .env.*
 !.env.example
+!.env.local.example
 
-# Generated data
+# Generated data (keep directory structure with .gitkeep)
 backend/data/*
 !backend/data/raw/
 !backend/data/processed/
+backend/data/raw/*
+backend/data/processed/*
 !backend/data/raw/.gitkeep
 !backend/data/processed/.gitkeep
 
 # Vector database
 backend/vectorstore/*
 !backend/vectorstore/.gitkeep
+backend/data/vectorstore/*
+!backend/data/vectorstore/.gitkeep
 chroma_db/
 
 # macOS
@@ -39,20 +43,10 @@ node_modules/
 .next/
 out/
 .vercel/
+*.tsbuildinfo
 
-# Logs
+# Logs & test artifacts
 *.log
-EOF
-
-# Generated datasets
-backend/data/raw/
-backend/data/processed/
-backend/data/vectorstore/
-
-# Python
-.venv/
-__pycache__/
-*.pyc
-
-# Secrets
-.env
+coverage/
+test-results/
+playwright-report/
